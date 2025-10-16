@@ -31,17 +31,20 @@
             <div id="board-list-section">
                 <p>게시글을 불러오는 중...</p>
             </div>
-            <div id="pagination-section"></div>
+            <div class="pagination-section">
+                <ul id="board-pagiantion-section"></ul>
+            </div>
         </div>
     </div>
 
     <!-- script 작성 부분 -->
     <script type="module">
         import { createBoard, getBoards } from './api.js';
-        import {  } from './components/pagination/pagination.js';
+        import { pagination } from './components/pagination/pagination.js';
 
         const form = document.getElementById('create-board-form');
         const boardListContainer = document.getElementById('board-list-section');
+        const paginaionContainer = document.getElementById('board-pagiantion-section');
 
         //버튼 클릭 시 이벤트 처리 
         form.addEventListener('submit', function (event) {
@@ -94,6 +97,9 @@
                         boardListContainer.appendChild(boardElement);
 
                     });
+
+                    //페이지네이션
+                    pagination(paginaionContainer, boardPageInfo, loadBoards);
                 })
                 .catch(error => {
                     console.error('목록 조회 오류:', error);
