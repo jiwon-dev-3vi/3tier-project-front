@@ -5,160 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>게시판</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-            color: #333;
-        }
-
-        .board-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            align-items: start;
-        }
-
-        .form-section,
-        .list-section {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 40px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .form-section h2,
-        .list-section h2 {
-            text-align: center;
-            margin-bottom: 30px;
-            color: #4a5568;
-            font-size: 28px;
-            font-weight: 600;
-            position: relative;
-        }
-
-        .input-group {
-            position: relative;
-            margin-bottom: 25px;
-        }
-
-        .input-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #4a5568;
-            font-weight: 500;
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .input-group textarea {
-            display: block;
-            margin-bottom: 8px;
-            color: #4a5568;
-            font-weight: 500;
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .input-group input {
-            width: 100%;
-            padding: 15px 15px 15px 45px;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            font-size: 16px;
-            transition: all 0.3s ease;
-            background: rgba(255, 255, 255, 0.8);
-        }
-
-        .input-group textarea {
-            width: 100%;
-            padding: 15px 15px 15px 45px;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            font-size: 16px;
-            transition: all 0.3s ease;
-            background: rgba(255, 255, 255, 0.8);
-        }
-
-        .input-group input:focus {
-            outline: none;
-            border-color: #667eea;
-            background: white;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .submit-btn {
-            width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-top: 10px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
-        }
-
-        .submit-btn:hover::before {
-            left: 100%;
-        }
-
-        .submit-btn:active {
-            transform: translateY(0);
-        }
-
-        .form-section {
-            position: relative;
-        }
-
-        @media (max-width: 768px) {
-            .board-container {
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
-
-            .form-section,
-            .list-section {
-                padding: 30px 20px;
-            }
-
-            .form-section h2::before,
-            .list-section h2::before {
-                display: none;
-            }
-
-            .form-section h2,
-            .list-section h2 {
-                font-size: 24px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="./index.css">
 </head>
 
 <body>
@@ -184,13 +31,17 @@
             <div id="board-list-section">
                 <p>게시글을 불러오는 중...</p>
             </div>
+            <div id="pagination-section"></div>
         </div>
     </div>
 
-    <script>
+    <!-- script 작성 부분 -->
+    <script type="module">
+        import { createBoard, getBoards } from './api.js';
+        import {  } from './components/pagination/pagination.js';
+
         const form = document.getElementById('create-board-form');
         const boardListContainer = document.getElementById('board-list-section');
-        const baseUrl = '/api/v1/boards';
 
         //버튼 클릭 시 이벤트 처리 
         form.addEventListener('submit', function (event) {
@@ -201,22 +52,11 @@
                 content: document.getElementById('content').value
             };
 
-            fetch(baseUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(requestBodyData)
-            })
-                .then(response => {
-
-                    if (!response.ok) {
-                        return response.json().then(errorBody => {
-                            alert(`게시글 생성 실패: ${errorBody.error}`);
-                        });
-                    }
-
+            createBoard(requestBodyData)
+                .then(() => {
                     alert('게시글 생성에 성공하였습니다.');
                     form.reset();
-                    loadBoards(0, 5);
+                    loadBoards();
                 })
                 .catch(error => {
                     console.error('생성 실패 오류:', error);
@@ -226,37 +66,33 @@
 
         // 게시글 불러오는 함수
         function loadBoards(page = 0, size = 5) {
-            const url = `${baseUrl}/all?page=${page}&size=${size}`;
 
-            fetch(url, { method: 'GET' })
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('게시글 목록을 불러오는데 실패했습니다.');
-                    }
-
-                    return response.json();
-                })
+            getBoards(page, size)
                 .then(boardData => {
                     console.log('받아온 게시글 데이터:', boardData);
                     const boards = boardData.content;
                     const boardPageInfo = boardData.page;
                     boardListContainer.innerHTML = '';
 
+                    // 데이터가 존재하지 않는 경우
                     if (boardPageInfo.totalElements === 0) {
                         boardListContainer.innerHTML = '<p>표시할 게시글이 없습니다.</p>';
+                        return;
                     }
 
+                    //데이터가 존재하는 경우
                     boards.forEach(board => {
                         const boardElement = document.createElement('div');
                         boardElement.className = 'board-item';
+
                         boardElement.innerHTML = `
                             <h3>${board.title}</h3>
                             <p>${board.content}</p>
-                            <div>
-                                <span>생성일: ${board.createdAt}</span>
-                            </div>
+                            <span>생성일: ${board.createdAt}</span>
                         `;
+
                         boardListContainer.appendChild(boardElement);
+
                     });
                 })
                 .catch(error => {
@@ -265,10 +101,7 @@
                 });
         }
 
-        // 게시글 생성 완료 시 게시글 전체 조회 재 실행
-        document.addEventListener('DOMContentLoaded', function () {
-            loadBoards();
-        });
+        loadBoards();
     </script>
 </body>
 
