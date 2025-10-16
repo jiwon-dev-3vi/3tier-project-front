@@ -3,29 +3,185 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>게시판</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .board-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .form-section,
+        .list-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .form-section h2,
+        .list-section h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #4a5568;
+            font-size: 28px;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group textarea {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .input-group textarea {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .form-section {
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .board-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .form-section,
+            .list-section {
+                padding: 30px 20px;
+            }
+
+            .form-section h2::before,
+            .list-section h2::before {
+                display: none;
+            }
+
+            .form-section h2,
+            .list-section h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
 </head>
 
 <body>
     <div class="board-container">
         <!-- 게시글 생성 영역 -->
-        <div>
+        <div class="form-section">
             <h2>새 게시글 작성</h2>
             <form id="create-board-form">
-                <label for="title" aria-placeholder="제목을 입력해주세요. (최대 20자.)">제목:</label><br>
-                <input type="text" id="title" name="title" required><br><br>
+                <div class="input-group">
+                    <label for="title" aria-placeholder="제목을 입력해주세요. (최대 20자.)">제목:</label><br>
+                    <input type="text" id="title" name="title" required><br><br>
 
-                <label for="content" aria-placeholder="본문을 입력해주세요. (최대 500자)">내용:</label><br>
-                <textarea id="content" name="content" rows="10" required></textarea><br><br>
-
-                <button type="submit">게시글 생성</button>
+                    <label for="content" aria-placeholder="본문을 입력해주세요. (최대 500자)">내용:</label><br>
+                    <textarea id="content" name="content" rows="10" required></textarea><br><br>
+                </div>
+                <button type="submit" class="submit-btn">게시글 생성</button>
             </form>
         </div>
 
         <!-- 게시글 전체 조회 영역 -->
-        <div>
+        <div class="list-section">
             <h2>📝 게시글 목록</h2>
-            <div id="board-list-container">
+            <div id="board-list-section">
                 <p>게시글을 불러오는 중...</p>
             </div>
         </div>
@@ -33,10 +189,10 @@
 
     <script>
         const form = document.getElementById('create-board-form');
-        const boardListContainer = document.getElementById('board-list-container');
+        const boardListContainer = document.getElementById('board-list-section');
         const baseUrl = '/api/v1/boards';
 
-        //생성 버튼 클릭 시 이벤트 처리 
+        //버튼 클릭 시 이벤트 처리 
         form.addEventListener('submit', function (event) {
             event.preventDefault();
 
@@ -60,7 +216,7 @@
 
                     alert('게시글 생성에 성공하였습니다.');
                     form.reset();
-                    loadBoards(0, 10);
+                    loadBoards(0, 5);
                 })
                 .catch(error => {
                     console.error('생성 실패 오류:', error);
@@ -69,7 +225,7 @@
         });
 
         // 게시글 불러오는 함수
-        function loadBoards(page = 0, size = 10) {
+        function loadBoards(page = 0, size = 5) {
             const url = `${baseUrl}/all?page=${page}&size=${size}`;
 
             fetch(url, { method: 'GET' })
@@ -109,10 +265,11 @@
                 });
         }
 
-        // 게시글 생성 완료 시 게시글 전체 조회 재실행
+        // 게시글 생성 완료 시 게시글 전체 조회 재 실행
         document.addEventListener('DOMContentLoaded', function () {
             loadBoards();
         });
     </script>
 </body>
+
 </html>
