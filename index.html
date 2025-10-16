@@ -3,40 +3,47 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>게시판</title>
+    <link rel="stylesheet" href="./index.css">
 </head>
 
 <body>
     <div class="board-container">
         <!-- 게시글 생성 영역 -->
-        <div>
+        <div class="form-section">
             <h2>새 게시글 작성</h2>
             <form id="create-board-form">
-                <label for="title" aria-placeholder="제목을 입력해주세요. (최대 20자.)">제목:</label><br>
-                <input type="text" id="title" name="title" required><br><br>
+                <div class="input-group">
+                    <label for="title" aria-placeholder="제목을 입력해주세요. (최대 20자.)">제목:</label><br>
+                    <input type="text" id="title" name="title" required><br><br>
 
-                <label for="content" aria-placeholder="본문을 입력해주세요. (최대 500자)">내용:</label><br>
-                <textarea id="content" name="content" rows="10" required></textarea><br><br>
-
-                <button type="submit">게시글 생성</button>
+                    <label for="content" aria-placeholder="본문을 입력해주세요. (최대 500자)">내용:</label><br>
+                    <textarea id="content" name="content" rows="10" required></textarea><br><br>
+                </div>
+                <button type="submit" class="submit-btn">게시글 생성</button>
             </form>
         </div>
 
         <!-- 게시글 전체 조회 영역 -->
-        <div>
+        <div class="list-section">
             <h2>📝 게시글 목록</h2>
-            <div id="board-list-container">
+            <div id="board-list-section">
                 <p>게시글을 불러오는 중...</p>
             </div>
+            <div id="pagination-section"></div>
         </div>
     </div>
 
-    <script>
-        const form = document.getElementById('create-board-form');
-        const boardListContainer = document.getElementById('board-list-container');
-        const baseUrl = '/api/v1/boards';
+    <!-- script 작성 부분 -->
+    <script type="module">
+        import { createBoard, getBoards } from './api.js';
+        import {  } from './components/pagination/pagination.js';
 
-        //생성 버튼 클릭 시 이벤트 처리 
+        const form = document.getElementById('create-board-form');
+        const boardListContainer = document.getElementById('board-list-section');
+
+        //버튼 클릭 시 이벤트 처리 
         form.addEventListener('submit', function (event) {
             event.preventDefault();
 
@@ -45,22 +52,11 @@
                 content: document.getElementById('content').value
             };
 
-            fetch(baseUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(requestBodyData)
-            })
-                .then(response => {
-
-                    if (!response.ok) {
-                        return response.json().then(errorBody => {
-                            alert(`게시글 생성 실패: ${errorBody.error}`);
-                        });
-                    }
-
+            createBoard(requestBodyData)
+                .then(() => {
                     alert('게시글 생성에 성공하였습니다.');
                     form.reset();
-                    loadBoards(0, 10);
+                    loadBoards();
                 })
                 .catch(error => {
                     console.error('생성 실패 오류:', error);
@@ -69,38 +65,34 @@
         });
 
         // 게시글 불러오는 함수
-        function loadBoards(page = 0, size = 10) {
-            const url = `${baseUrl}/all?page=${page}&size=${size}`;
+        function loadBoards(page = 0, size = 5) {
 
-            fetch(url, { method: 'GET' })
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('게시글 목록을 불러오는데 실패했습니다.');
-                    }
-
-                    return response.json();
-                })
+            getBoards(page, size)
                 .then(boardData => {
                     console.log('받아온 게시글 데이터:', boardData);
                     const boards = boardData.content;
                     const boardPageInfo = boardData.page;
                     boardListContainer.innerHTML = '';
 
+                    // 데이터가 존재하지 않는 경우
                     if (boardPageInfo.totalElements === 0) {
                         boardListContainer.innerHTML = '<p>표시할 게시글이 없습니다.</p>';
+                        return;
                     }
 
+                    //데이터가 존재하는 경우
                     boards.forEach(board => {
                         const boardElement = document.createElement('div');
                         boardElement.className = 'board-item';
+
                         boardElement.innerHTML = `
                             <h3>${board.title}</h3>
                             <p>${board.content}</p>
-                            <div>
-                                <span>생성일: ${board.createdAt}</span>
-                            </div>
+                            <span>생성일: ${board.createdAt}</span>
                         `;
+
                         boardListContainer.appendChild(boardElement);
+
                     });
                 })
                 .catch(error => {
@@ -109,10 +101,8 @@
                 });
         }
 
-        // 게시글 생성 완료 시 게시글 전체 조회 재실행
-        document.addEventListener('DOMContentLoaded', function () {
-            loadBoards();
-        });
+        loadBoards();
     </script>
 </body>
+
 </html>
