@@ -8,7 +8,7 @@ const baseUrl = '/api/v1/boards';
  * @return 조회된 게시글 리스트 [id, title, content, createdAt, modifiedAt]
  */
 export function getBoards(page, size) {
-    const url = `${baseUrl}/all?page=${page}&size=${size}`;
+    const url = `${baseUrl}?page=${page}&size=${size}`;
 
     return fetch(url, { method: 'GET' })
         .then(response => {
